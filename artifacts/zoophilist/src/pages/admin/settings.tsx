@@ -84,6 +84,18 @@ const SECTIONS: Section[] = [
     ],
   },
   {
+    title: "Employee alerts via WhatsApp Business",
+    icon: MessageCircle,
+    description: "Use a Meta Cloud API sender and a separate employee number with consent. Approve this template with three positional body variables: New Zoophilist booking {{1}}. Service: {{2}}. Location: {{3}}. Open https://zoophilist.in/admin/requests for details.",
+    fields: [
+      { key: "whatsappPhoneId", label: "Meta sender phone number ID", placeholder: "Numeric ID from Meta" },
+      { key: "whatsappAccessToken", label: "Meta access token", type: "password", placeholder: "Or set WHATSAPP_ACCESS_TOKEN on Render" },
+      { key: "whatsappEmployee", label: "Employee WhatsApp number with country code", placeholder: "+91…" },
+      { key: "whatsappTemplate", label: "Approved template name" },
+      { key: "whatsappLanguage", label: "Approved language code" },
+    ],
+  },
+  {
     title: "Telegram Notifications",
     description: "Receive instant Telegram notifications when a new booking is placed. Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID as environment variables for production.",
     icon: Bot,
@@ -94,7 +106,7 @@ const SECTIONS: Section[] = [
   },
   {
     title: "Email Notifications (Resend)",
-    description: "Send booking confirmation emails to customers and notify your team. Set RESEND_API_KEY as an environment variable.",
+    description: "Send booking confirmation emails to customers and notify your team. Verify zoophilist.in with Resend. Until verified, the fallback sender can only email the Resend account owner.",
     icon: Mail,
     fields: [
       { key: "resendApiKey", label: "Resend API Key", placeholder: "Set via env var RESEND_API_KEY", type: "password" },

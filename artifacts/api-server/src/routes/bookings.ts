@@ -11,7 +11,7 @@ import {
   UpdateBookingStatusBody,
   DeleteBookingParams,
 } from "@workspace/api-zod";
-import { sendBookingEmails, sendTelegramNotification } from "../lib/notifications";
+import { sendWhatsAppNotification, sendBookingEmails, sendTelegramNotification } from "../lib/notifications";
 import { businessSettings, loadSettings } from "./settings";
 
 const router: IRouter = Router();
@@ -249,6 +249,7 @@ router.post("/bookings", async (req, res): Promise<void> => {
 
     await loadSettings();
     Promise.allSettled([
+      sendWhatsAppNotification(notifData, businessSettings),
       sendBookingEmails(
         notifData,
         process.env.RESEND_API_KEY ?? businessSettings.resendApiKey,

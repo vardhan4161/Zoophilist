@@ -21,6 +21,11 @@ const DEFAULTS: Record<string, string> = {
   whatsappNumber: "+919515247704",
   seoTitle: "Zoophilist — Doorstep Pet Grooming in Hyderabad",
   seoDescription: "Hyderabad’s premium doorstep pet grooming platform. Certified groomers at your home.",
+  whatsappAccessToken: "",
+  whatsappPhoneId: "",
+  whatsappEmployee: "",
+  whatsappTemplate: "zoophilist_new_booking",
+  whatsappLanguage: "en_US",
   telegramBotToken: "",
   telegramChatId: "",
   resendApiKey: "",
@@ -56,7 +61,7 @@ export const businessSettings = new Proxy({} as Record<string, string>, {
   },
 });
 
-const SENSITIVE_KEYS = new Set(["telegramBotToken", "resendApiKey", "cloudinaryApiKey"]);
+const SENSITIVE_KEYS = new Set(["whatsappAccessToken", "telegramBotToken", "resendApiKey", "cloudinaryApiKey"]);
 
 function maskSensitive(settings: Record<string, string>): Record<string, string> {
   const masked = { ...settings };

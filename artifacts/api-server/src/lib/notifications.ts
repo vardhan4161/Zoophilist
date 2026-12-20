@@ -155,7 +155,7 @@ function adminEmailHtml(b: BookingNotificationData): string {
 
               ${mediaLinks ? `<h3 style="color:#22c55e;margin:0 0 12px;">Media</h3><p style="margin:0 0 24px;font-size:13px;">${mediaLinks}</p>` : ""}
 
-              <a href="${process.env.ADMIN_DASHBOARD_URL ?? "https://zoophilist.replit.app/admin"}" style="display:inline-block;background:#16a34a;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px;">
+              <a href="${process.env.ADMIN_DASHBOARD_URL ?? "https://zoophilist.in/admin/requests"}" style="display:inline-block;background:#16a34a;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px;">
                 Open Dashboard →
               </a>
             </td>
@@ -178,25 +178,27 @@ export async function sendBookingEmails(
     return;
   }
 
-  const send = async (to: string, subject: string, html: string) => {
-    const res = await fetch("https://api.resend.com/emails", {
+  const send = async (to: string, subject: string, html: string, admin = false) => {
+    const context = { bookingId: b.bookingId, audience: admin ? "admin" : "customer" };
+    const post = (from: string) => fetch("https://api.resend.com/emails", {
       method: "POST",
+      signal: AbortSignal.timeout(10000),
       headers: {
-        Authorization: `Bearer ${resendApiKey}`,
+        Authorization: `Bearer ${resendApiKey.trim()}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        from: "Zoophilist <noreply@zoophilist.in>",
-        to,
-        subject,
-        html,
-      }),
+      body: JSON.stringify({ from, to: to.trim(), subject, html }),
     });
-    if (!res.ok) {
-      const err = await res.text();
-      logger.error({ err, to }, "Resend email failed");
-    } else {
-      logger.info({ to }, "Email sent via Resend");
+    try {
+      let res = await post("Zoophilist <noreply@zoophilist.in>");
+      if (admin && res.status === 403 && /domain is not verified/i.test(await res.text())) {
+        // Resend restricts its test sender to the account owner's own inbox.
+        res = await post("Zoophilist <onboarding@resend.dev>");
+      }
+      if (!res.ok) logger.error({ ...context, status: res.status }, "Resend rejected email");
+      else logger.info(context, "Resend accepted email");
+    } catch {
+      logger.error(context, "Resend request failed");
     }
   };
 
@@ -219,6 +221,7 @@ export async function sendBookingEmails(
       adminEmail,
       `🐾 New Booking ${b.bookingId} — ${b.customerName} (${b.serviceName})`,
       adminEmailHtml(b),
+      true,
     ),
   );
 
@@ -278,5 +281,36 @@ export async function sendTelegramNotification(
     }
   } catch {
     logger.error({ bookingId: b.bookingId }, "Telegram notification error");
+  }
+}
+
+export async function sendWhatsAppNotification(b: BookingNotificationData, settings: Record<string, string>) {
+  const token = process.env.WHATSAPP_ACCESS_TOKEN?.trim() || settings.whatsappAccessToken?.trim();
+  const sender = settings.whatsappPhoneId?.trim();
+  const to = settings.whatsappEmployee?.replace(/[+ ()-]/g, "");
+  const name = settings.whatsappTemplate?.trim();
+  const code = settings.whatsappLanguage?.trim();
+  const context = { bookingId: b.bookingId };
+  if (!token || !/^\d+$/.test(sender || "") || !/^[1-9]\d{7,14}$/.test(to || "") || !name || !code) {
+    logger.warn(context, "WhatsApp employee alerts not configured");
+    return;
+  }
+  const parameters = [b.bookingId, b.serviceName, b.mapUrl || "No pin supplied"].map(value => ({
+    type: "text", text: value.replace(/\s+/g, " ").trim().slice(0, 200) || "See dashboard",
+  }));
+  try {
+    const res = await fetch(`https://graph.facebook.com/v23.0/${sender}/messages`, {
+      method: "POST",
+      signal: AbortSignal.timeout(10000),
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messaging_product: "whatsapp", to, type: "template",
+        template: { name, language: { code }, components: [{ type: "body", parameters }] },
+      }),
+    });
+    if (res.ok) logger.info(context, "WhatsApp API accepted employee alert");
+    else logger.error({ ...context, status: res.status }, "WhatsApp rejected employee alert");
+  } catch {
+    logger.error(context, "WhatsApp request failed");
   }
 }

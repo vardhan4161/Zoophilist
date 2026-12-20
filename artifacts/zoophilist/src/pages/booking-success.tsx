@@ -68,7 +68,13 @@ export default function BookingSuccess() {
                   <span className="text-xs text-muted-foreground uppercase tracking-widest">Booking Reference</span>
                 </div>
                 <div className="text-2xl font-black text-primary tracking-widest">{bookingRef}</div>
-                <div className="text-xs text-muted-foreground mt-1">Save this — you'll need it to track your appointment</div>
+                <div className="text-xs text-muted-foreground mt-1">Keep this reference for your appointment.</div>
+                <a href={`https://wa.me/919515247704?text=${encodeURIComponent("Hi Zoophilist, please confirm my booking " + bookingRef)}`}
+                  target="_blank" rel="noopener noreferrer"
+                  className="mt-4 inline-flex rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground hover:brightness-110">
+                  Follow up on WhatsApp
+                </a>
+                <p className="mt-2 text-xs text-muted-foreground">Optional. Tap Send in WhatsApp to share your reference.</p>
               </div>
             )}
           </motion.div>
