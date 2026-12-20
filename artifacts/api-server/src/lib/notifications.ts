@@ -1,3 +1,4 @@
+import { whatsappRecipient } from "../lib/whatsapp-number";
 import { logger } from "./logger";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -287,7 +288,7 @@ export async function sendTelegramNotification(
 export async function sendWhatsAppNotification(b: BookingNotificationData, settings: Record<string, string>) {
   const token = process.env.WHATSAPP_ACCESS_TOKEN?.trim() || settings.whatsappAccessToken?.trim();
   const sender = settings.whatsappPhoneId?.trim();
-  const to = settings.whatsappEmployee?.replace(/[+ ()-]/g, "");
+  const to = whatsappRecipient(settings.whatsappEmployee);
   const name = settings.whatsappTemplate?.trim();
   const code = settings.whatsappLanguage?.trim();
   const context = { bookingId: b.bookingId };

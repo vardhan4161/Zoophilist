@@ -127,6 +127,8 @@ const SECTIONS: Section[] = [
 export default function AdminSettings() {
   const [values, setValues] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
+  const [testing, setTesting] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const { toast } = useToast();
 
@@ -137,6 +139,7 @@ export default function AdminSettings() {
   }, []);
 
   const handleChange = (key: string, val: string) => {
+    setDirty(true);
     setValues((prev) => ({ ...prev, [key]: val }));
   };
 
@@ -144,11 +147,33 @@ export default function AdminSettings() {
     setSaving(true);
     try {
       await saveSettings(values);
+      setDirty(false);
       toast({ title: "Settings saved", description: "All changes have been saved successfully." });
     } catch {
       toast({ title: "Error", description: "Failed to save settings. Please try again.", variant: "destructive" });
     } finally {
       setSaving(false);
+    }
+  };
+
+  const testWhatsApp = async () => {
+    const number = values.whatsappEmployee.trim().replace(/[ ()-]/g, "");
+    const display = /^[6-9]\d{9}$/.test(number) ? "+91" + number : number;
+    if (!window.confirm(`Send Meta’s hello_world sample to ${display} now?`)) return;
+    setTesting(true);
+    try {
+      const response = await fetch(`${BASE_URL}api/settings/whatsapp-test`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${getAdminToken()}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ recipient: values.whatsappEmployee, sender: values.whatsappPhoneId }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.accepted) throw new Error(data.error || "Sign in and try again.");
+      toast({ title: "Meta accepted the test", description: "Check the recipient’s WhatsApp for delivery." });
+    } catch (error) {
+      toast({ title: "Test unconfirmed", description: error instanceof Error ? error.message : "Please retry.", variant: "destructive" });
+    } finally {
+      setTesting(false);
     }
   };
 
@@ -215,6 +240,14 @@ export default function AdminSettings() {
                 </div>
               ))}
             </div>
+            {section.fields.some(f => f.key === "whatsappPhoneId") && (
+              <div className="space-y-2">
+                <p className="text-sm text-muted-foreground">Save changes first. This sends only Meta’s hello_world sample to the saved employee number. Leave the booking template unchanged.</p>
+                <Button type="button" disabled={dirty || saving || testing || !values.whatsappEmployee} onClick={testWhatsApp}>
+                  {testing ? "Sending…" : "Send test message"}
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       ))}

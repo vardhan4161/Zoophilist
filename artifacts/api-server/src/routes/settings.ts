@@ -1,3 +1,4 @@
+import { whatsappRecipient } from "../lib/whatsapp-number";
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import { db, settingsTable } from "@workspace/db";
@@ -114,6 +115,39 @@ router.put("/settings", requireAdmin, async (req, res): Promise<void> => {
   } catch (err) {
     logger.error({ err }, "Failed to save settings");
     res.status(500).json({ error: "Failed to save settings" });
+  }
+});
+
+// Only an explicit admin action sends Meta's sample. Never include booking details.
+router.post("/settings/whatsapp-test", requireAdmin, async (req, res): Promise<void> => {
+  const settings = await loadSettings();
+  const sender = settings.whatsappPhoneId?.trim();
+  const to = whatsappRecipient(settings.whatsappEmployee);
+  const token = process.env.WHATSAPP_ACCESS_TOKEN?.trim() || settings.whatsappAccessToken?.trim();
+  if (!token || !/^\d+$/.test(sender || "") || !/^[1-9]\d{7,14}$/.test(to || "") ||
+      req.body?.recipient !== settings.whatsappEmployee || req.body?.sender !== settings.whatsappPhoneId) {
+    res.status(400).json({ error: "Save a valid sender ID, token and verified recipient with country code first." });
+    return;
+  }
+  try {
+    const result = await fetch(`https://graph.facebook.com/v23.0/${sender}/messages`, {
+      method: "POST", signal: AbortSignal.timeout(10000),
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ messaging_product: "whatsapp", to, type: "template",
+        template: { name: "hello_world", language: { code: "en_US" } } }),
+    });
+    const data = await result.json();
+    if (!result.ok || !data.messages?.[0]?.id) {
+      const code = Number(data.error?.code);
+      const error = code === 190 ? "Generate a fresh Meta token and save it." :
+        code === 131030 ? "Verify this recipient in Meta’s Try it out page." :
+        "Check your Meta test sender, recipient and permissions.";
+      res.status(502).json({ error: code ? `Meta error ${code}. ${error}` : error });
+      return;
+    }
+    res.json({ accepted: true });
+  } catch {
+    res.status(502).json({ error: "Could not confirm the result. Check WhatsApp before retrying." });
   }
 });
 
