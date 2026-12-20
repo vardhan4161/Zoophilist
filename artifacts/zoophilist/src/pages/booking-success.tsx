@@ -1,3 +1,4 @@
+import { bookingMessage, whatsappLink } from "@/lib/booking-message";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { CheckCircle2, Calendar, Phone, ArrowRight, Sparkles, Star, Heart, Hash } from "lucide-react";
@@ -69,12 +70,17 @@ export default function BookingSuccess() {
                 </div>
                 <div className="text-2xl font-black text-primary tracking-widest">{bookingRef}</div>
                 <div className="text-xs text-muted-foreground mt-1">Keep this reference for your appointment.</div>
-                <a href={`https://wa.me/919515247704?text=${encodeURIComponent("Hi Zoophilist, please confirm my booking " + bookingRef)}`}
+                <details className="mt-4 text-left text-sm">
+                  <summary className="cursor-pointer text-emerald-300">Preview WhatsApp message</summary>
+                  <p className="mt-2 whitespace-pre-wrap break-words text-gray-200">{bookingMessage(bookingRef)}</p>
+                </details>
+                <p className="mt-3 text-xs text-muted-foreground">Optional. Your request is saved. Opening WhatsApp shares the draft with WhatsApp, including any address and map pin shown above.</p>
+                <a href={whatsappLink(bookingMessage(bookingRef))}
                   target="_blank" rel="noopener noreferrer"
                   className="mt-4 inline-flex rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground hover:brightness-110">
-                  Follow up on WhatsApp
+                  Open WhatsApp
                 </a>
-                <p className="mt-2 text-xs text-muted-foreground">Optional. Tap Send in WhatsApp to share your reference.</p>
+                <p className="mt-2 text-xs text-muted-foreground">Review the message and tap Send to reach Zoophilist.</p>
               </div>
             )}
           </motion.div>

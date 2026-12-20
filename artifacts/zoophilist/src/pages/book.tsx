@@ -1,3 +1,4 @@
+import { prepareMessage } from "@/lib/booking-message";
 import { useState, useRef } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
@@ -181,6 +182,7 @@ export default function Book() {
     }, {
       onSuccess: (data: any) => {
         setIsSubmitting(false);
+        if (data?.bookingId) prepareMessage(data, selectedService?.price);
         const ref = data?.bookingId ? `?ref=${encodeURIComponent(data.bookingId)}` : "";
         setLocation(`/book/success${ref}`);
       },

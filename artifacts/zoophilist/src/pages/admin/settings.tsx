@@ -86,7 +86,7 @@ const SECTIONS: Section[] = [
   {
     title: "Employee alerts via WhatsApp Business",
     icon: MessageCircle,
-    description: "Use a Meta Cloud API sender and a separate employee number with consent. Approve this template with three positional body variables: New Zoophilist booking {{1}}. Service: {{2}}. Location: {{3}}. Open https://zoophilist.in/admin/requests for details.",
+    description: "Automatic alerts are off unless WHATSAPP_API_ENABLED is true on Render. Regular WhatsApp sharing needs no setup. Use a Meta Cloud API sender and a separate employee number with consent. Approve this template with three positional body variables: New Zoophilist booking {{1}}. Service: {{2}}. Location: {{3}}. Open https://zoophilist.in/admin/requests for details.",
     fields: [
       { key: "whatsappPhoneId", label: "Meta sender phone number ID", placeholder: "Numeric ID from Meta" },
       { key: "whatsappAccessToken", label: "Meta access token", type: "password", placeholder: "Or set WHATSAPP_ACCESS_TOKEN on Render" },

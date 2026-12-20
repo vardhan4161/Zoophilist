@@ -249,7 +249,7 @@ router.post("/bookings", async (req, res): Promise<void> => {
 
     await loadSettings();
     Promise.allSettled([
-      sendWhatsAppNotification(notifData, businessSettings),
+      ...(process.env.WHATSAPP_API_ENABLED === "true" ? [sendWhatsAppNotification(notifData, businessSettings)] : []),
       sendBookingEmails(
         notifData,
         process.env.RESEND_API_KEY ?? businessSettings.resendApiKey,
