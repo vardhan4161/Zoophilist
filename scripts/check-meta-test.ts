@@ -21,10 +21,18 @@ async function check() {
     assert.equal((await post(path,{})).status,401);
     const {token} = await (await post("admin/login",{username:process.env.ADMIN_USERNAME||"admin",password:process.env.ADMIN_PASSWORD})).json();
     let sent = false;
-    globalThis.fetch = async (_,init) => {
+    globalThis.fetch = async (url,init) => {
+      assert.equal(url, "https://graph.facebook.com/v25.0/12345/messages");
       const payload = JSON.parse(String(init?.body));
       assert.equal(payload.to,"919876543210");
-      assert.deepEqual(payload.template,{name:"hello_world",language:{code:"en_US"}});
+      assert.deepEqual(payload.template, {
+        name: "jaspers_market_order_confirmation_v1", language: { code: "en_US" },
+        components: [{ type: "body", parameters: [
+          { type: "text", text: "John Doe" },
+          { type: "text", text: "123456" },
+          { type: "text", text: "Dec 20, 2026" },
+        ] }],
+      });
       sent=true;
       return Response.json({messages:[{id:"mock"}]});
     };

@@ -130,11 +130,18 @@ router.post("/settings/whatsapp-test", requireAdmin, async (req, res): Promise<v
     return;
   }
   try {
-    const result = await fetch(`https://graph.facebook.com/v23.0/${sender}/messages`, {
+    const result = await fetch(`https://graph.facebook.com/v25.0/${sender}/messages`, {
       method: "POST", signal: AbortSignal.timeout(10000),
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ messaging_product: "whatsapp", to, type: "template",
-        template: { name: "hello_world", language: { code: "en_US" } } }),
+        template: {
+          name: "jaspers_market_order_confirmation_v1",
+          language: { code: "en_US" },
+          components: [{
+            type: "body",
+            parameters: ["John Doe", "123456", "Dec 20, 2026"].map(text => ({ type: "text", text })),
+          }],
+        } }),
     });
     const data = await result.json();
     if (!result.ok || !data.messages?.[0]?.id) {

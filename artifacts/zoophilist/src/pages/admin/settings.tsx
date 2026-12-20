@@ -159,7 +159,7 @@ export default function AdminSettings() {
   const testWhatsApp = async () => {
     const number = values.whatsappEmployee.trim().replace(/[ ()-]/g, "");
     const display = /^[6-9]\d{9}$/.test(number) ? "+91" + number : number;
-    if (!window.confirm(`Send Meta’s hello_world sample to ${display} now?`)) return;
+    if (!window.confirm(`Send Meta’s Jasper’s Market sample order confirmation to ${display} now?`)) return;
     setTesting(true);
     try {
       const response = await fetch(`${BASE_URL}api/settings/whatsapp-test`, {
@@ -242,7 +242,7 @@ export default function AdminSettings() {
             </div>
             {section.fields.some(f => f.key === "whatsappPhoneId") && (
               <div className="space-y-2">
-                <p className="text-sm text-muted-foreground">Save changes first. This sends only Meta’s hello_world sample to the saved employee number. Leave the booking template unchanged.</p>
+                <p className="text-sm text-muted-foreground">Save changes first. This sends only Meta’s Jasper’s Market sample order confirmation to the saved employee number. Leave the booking template unchanged.</p>
                 <Button type="button" disabled={dirty || saving || testing || !values.whatsappEmployee} onClick={testWhatsApp}>
                   {testing ? "Sending…" : "Send test message"}
                 </Button>
