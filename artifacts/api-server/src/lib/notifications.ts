@@ -238,55 +238,45 @@ export async function sendTelegramNotification(
     return;
   }
 
-  const aggressiveFlag = b.aggressive ? "⚠️ *AGGRESSIVE PET*\n" : "";
   const text = [
-    `🐾 *New Booking — ${escMd(b.bookingId)}*`,
-    ``,
-    `*Customer:* ${escMd(b.customerName)}`,
-    `*Phone:* ${escMd(b.customerPhone)}`,
-    `*Service:* ${escMd(b.serviceName)}`,
-    b.preferredDate ? `*Date:* ${escMd(b.preferredDate)}` : null,
-    b.preferredTime ? `*Time:* ${escMd(b.preferredTime)}` : null,
-    aggressiveFlag,
-    b.city || b.area
-      ? `*Location:* ${escMd([b.city, b.area].filter(Boolean).join(", "))}`
-      : null,
-    b.address ? `*Address:* ${escMd(b.address)}` : null,
-    (b.mapUrl || (b.latitude && b.longitude))
-      ? `📍 *Pinned Location:* [Open in Google Maps](${b.mapUrl || `https://www.google.com/maps?q=${b.latitude},${b.longitude}`})`
-      : null,
-    ``,
-    `[Open Dashboard](${dashboardUrl ?? "https://zoophilist.replit.app/admin"})`,
-  ]
-    .filter((l) => l !== null)
-    .join("\n");
+    "🐾 New Zoophilist order " + b.bookingId,
+    b.aggressive && "⚠️ Aggressive pet",
+    "Customer: " + b.customerName,
+    "Phone: " + b.customerPhone,
+    "Pet: " + [b.petName, b.petType, b.breed].filter(Boolean).join(" · "),
+    "Service: " + b.serviceName,
+    "Requested: " + [b.preferredDate, b.preferredTime].filter(Boolean).join(" · "),
+    "Address: " + [b.address, b.area, b.city].filter(Boolean).join(", "),
+    !b.mapUrl && "No map pin supplied. Confirm the address by phone.",
+    b.notes && "Notes: " + b.notes,
+  ].filter(Boolean).join("\n").slice(0, 4000);
 
+  const buttons = [];
+  if (b.mapUrl) buttons.push([{ text: "📍 Open customer pin in Google Maps", url: b.mapUrl }]);
+  if (dashboardUrl?.startsWith("https://")) {
+    buttons.push([{ text: "Open dashboard", url: dashboardUrl }]);
+  }
   try {
     const res = await fetch(
-      `https://api.telegram.org/bot${botToken}/sendMessage`,
+      `https://api.telegram.org/bot${botToken.trim()}/sendMessage`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(8000),
         body: JSON.stringify({
-          chat_id: chatId,
+          chat_id: chatId.trim(),
           text,
-          parse_mode: "Markdown",
           disable_web_page_preview: true,
+          reply_markup: buttons.length ? { inline_keyboard: buttons } : undefined,
         }),
       },
     );
     if (!res.ok) {
-      const err = await res.text();
-      logger.error({ err }, "Telegram notification failed");
+      logger.error({ status: res.status, bookingId: b.bookingId }, "Telegram notification failed");
     } else {
-      logger.info("Telegram notification sent");
+      logger.info({ bookingId: b.bookingId }, "Telegram notification sent");
     }
-  } catch (err) {
-    logger.error({ err }, "Telegram notification error");
+  } catch {
+    logger.error({ bookingId: b.bookingId }, "Telegram notification error");
   }
-}
-
-/** Escape special Markdown chars for Telegram MarkdownV1 */
-function escMd(s: string): string {
-  return s.replace(/[_*[\]()~`>#+=|{}.!-]/g, (c) => `\\${c}`);
 }

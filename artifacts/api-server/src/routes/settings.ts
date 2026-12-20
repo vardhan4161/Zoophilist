@@ -32,7 +32,7 @@ const DEFAULTS: Record<string, string> = {
 // In-memory cache (loaded from DB on first request)
 let cache: Record<string, string> | null = null;
 
-async function loadSettings(): Promise<Record<string, string>> {
+export async function loadSettings(): Promise<Record<string, string>> {
   if (cache) return cache;
   try {
     const rows = await db.select().from(settingsTable);

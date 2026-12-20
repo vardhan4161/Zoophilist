@@ -53,6 +53,8 @@ export function LocationPicker({
     return !isNaN(lat) && !isNaN(lng) ? { lat, lng } : DEFAULT_CENTER;
   });
 
+  const [hasPin, setHasPin] = useState(Boolean(initialLat && initialLng));
+  const revision = useRef(0);
   const [addressDetails, setAddressDetails] = useState<{
     display_name: string;
     road?: string;
@@ -76,7 +78,7 @@ export function LocationPicker({
   const customPinIcon = L.divIcon({
     className: "custom-map-pin",
     html: `
-      <div style="position: relative; width: 38px; height: 38px; transform: translate(-50%, -100%);">
+      <div style="position: relative; width: 38px; height: 38px;">
         <div style="
           width: 38px;
           height: 38px;
@@ -104,11 +106,14 @@ export function LocationPicker({
       </div>
     `,
     iconSize: [38, 38],
-    iconAnchor: [19, 38],
+    iconAnchor: [19, 46],
   });
 
   // Reverse geocoding function
   const fetchReverseGeocode = async (lat: number, lng: number) => {
+    const request = ++revision.current;
+    setAddressDetails(null);
+    setIsGeolocating(false);
     setIsReverseGeocoding(true);
     setGeoError(null);
     try {
@@ -118,25 +123,33 @@ export function LocationPicker({
       );
       if (res.ok) {
         const data = await res.json();
+        if (request !== revision.current) return;
         const addr = data.address || {};
         setAddressDetails({
           display_name: data.display_name,
           road: addr.road || addr.pedestrian || addr.suburb || "",
           suburb: addr.suburb || addr.neighbourhood || addr.residential || "",
-          city: addr.city || addr.town || addr.county || addr.state_district || "Hyderabad",
+          city: addr.city || addr.town || addr.county || addr.state_district || "",
           postcode: addr.postcode || "",
         });
       }
     } catch {
       // Fallback: Coordinates remain set even if network geocoding fails
     } finally {
-      setIsReverseGeocoding(false);
+      if (request === revision.current) setIsReverseGeocoding(false);
     }
   };
 
   // Initialize or re-center map when dialog opens
   useEffect(() => {
     if (!isOpen) {
+      revision.current++;
+      setIsGeolocating(false);
+      setIsReverseGeocoding(false);
+      setAddressDetails(null);
+      setHasPin(Boolean(initialLat && initialLng));
+      setSelectedCoords(initialLat && initialLng
+        ? { lat: Number(initialLat), lng: Number(initialLng) } : DEFAULT_CENTER);
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
@@ -167,6 +180,7 @@ export function LocationPicker({
 
       marker.on("dragend", () => {
         const pos = marker.getLatLng();
+        setHasPin(true);
         setSelectedCoords({ lat: pos.lat, lng: pos.lng });
         fetchReverseGeocode(pos.lat, pos.lng);
       });
@@ -174,6 +188,7 @@ export function LocationPicker({
       map.on("click", (e: L.LeafletMouseEvent) => {
         const { lat, lng } = e.latlng;
         marker.setLatLng([lat, lng]);
+        setHasPin(true);
         setSelectedCoords({ lat, lng });
         fetchReverseGeocode(lat, lng);
       });
@@ -182,7 +197,7 @@ export function LocationPicker({
       markerInstanceRef.current = marker;
 
       // Initial reverse geocode if not already loaded
-      fetchReverseGeocode(selectedCoords.lat, selectedCoords.lng);
+      if (hasPin) fetchReverseGeocode(selectedCoords.lat, selectedCoords.lng);
     }, 150);
 
     return () => clearTimeout(timer);
@@ -195,13 +210,17 @@ export function LocationPicker({
       return;
     }
 
+    const request = ++revision.current;
+    setIsReverseGeocoding(false);
     setIsGeolocating(true);
     setGeoError(null);
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
+        if (request !== revision.current) return;
         setIsGeolocating(false);
         const { latitude, longitude } = position.coords;
+        setHasPin(true);
         setSelectedCoords({ lat: latitude, lng: longitude });
 
         if (mapInstanceRef.current && markerInstanceRef.current) {
@@ -211,6 +230,7 @@ export function LocationPicker({
         fetchReverseGeocode(latitude, longitude);
       },
       (error) => {
+        if (request !== revision.current) return;
         setIsGeolocating(false);
         let msg = "Could not detect location. Please pin manually on map.";
         if (error.code === error.PERMISSION_DENIED) {
@@ -225,6 +245,7 @@ export function LocationPicker({
   // Handle Address Search
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     if (!searchQuery.trim()) return;
 
     setIsSearching(true);
@@ -253,6 +274,7 @@ export function LocationPicker({
   const handleSelectSearchResult = (result: any) => {
     const lat = parseFloat(result.lat);
     const lng = parseFloat(result.lon);
+    setHasPin(true);
     setSelectedCoords({ lat, lng });
     setSearchResults([]);
     setSearchQuery("");
@@ -267,6 +289,7 @@ export function LocationPicker({
   const googleMapsUrl = `https://www.google.com/maps?q=${selectedCoords.lat.toFixed(6)},${selectedCoords.lng.toFixed(6)}`;
 
   const handleConfirm = () => {
+    if (!hasPin || isGeolocating) return;
     const formattedLat = selectedCoords.lat.toFixed(6);
     const formattedLng = selectedCoords.lng.toFixed(6);
     const mapUrl = `https://www.google.com/maps?q=${formattedLat},${formattedLng}`;
@@ -467,10 +490,11 @@ export function LocationPicker({
                   type="button"
                   size="sm"
                   onClick={handleConfirm}
+                  disabled={!hasPin || isGeolocating}
                   className="h-10 px-5 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground flex items-center gap-1.5 shadow-md shadow-primary/20"
                 >
                   <Check className="w-4 h-4" />
-                  <span>Use This Pinned Location</span>
+                  <span>{hasPin ? "Use This Pinned Location" : "Tap map to select a pin"}</span>
                 </Button>
               </div>
             </div>

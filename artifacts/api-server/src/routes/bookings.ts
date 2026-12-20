@@ -10,7 +10,7 @@ import {
   DeleteBookingParams,
 } from "@workspace/api-zod";
 import { sendBookingEmails, sendTelegramNotification } from "../lib/notifications";
-import { businessSettings } from "./settings";
+import { businessSettings, loadSettings } from "./settings";
 
 const router: IRouter = Router();
 
@@ -162,9 +162,22 @@ router.post("/bookings", async (req, res): Promise<void> => {
   }
 
   try {
+    const latitude = parsed.data.latitude?.trim() || "";
+    const longitude = parsed.data.longitude?.trim() || "";
+    const validCoordinate = (value: string, limit: number) =>
+      /^-?\d+(?:\.\d+)?$/.test(value) && Math.abs(Number(value)) <= limit;
+    if ((latitude || longitude) &&
+        (!validCoordinate(latitude, 90) || !validCoordinate(longitude, 180))) {
+      res.status(400).json({ error: "Select a valid map pin or leave both coordinates blank." });
+      return;
+    }
+    const mapUrl = latitude
+      ? `https://www.google.com/maps/search/?api=1&query=${Number(latitude).toFixed(6)}%2C${Number(longitude).toFixed(6)}`
+      : "";
     const bookingId = await generateBookingId();
     const insertPayload = {
       ...parsed.data,
+      latitude, longitude, mapUrl,
       bookingId,
       status: "pending" as const,
       photoUrls: parsed.data.photoUrls ?? [],
@@ -235,12 +248,13 @@ router.post("/bookings", async (req, res): Promise<void> => {
       area: booking.area,
       latitude: booking.latitude,
       longitude: booking.longitude,
-      mapUrl: booking.mapUrl || (booking.latitude && booking.longitude ? `https://www.google.com/maps?q=${booking.latitude},${booking.longitude}` : null),
+      mapUrl,
       notes: booking.notes,
       photoUrls: booking.photoUrls ?? [],
       videoUrls: booking.videoUrls ?? [],
     };
 
+    await loadSettings();
     Promise.allSettled([
       sendBookingEmails(
         notifData,
@@ -249,8 +263,8 @@ router.post("/bookings", async (req, res): Promise<void> => {
       ),
       sendTelegramNotification(
         notifData,
-        process.env.TELEGRAM_BOT_TOKEN ?? businessSettings.telegramBotToken,
-        process.env.TELEGRAM_CHAT_ID ?? businessSettings.telegramChatId,
+        process.env.TELEGRAM_BOT_TOKEN?.trim() || businessSettings.telegramBotToken,
+        process.env.TELEGRAM_CHAT_ID?.trim() || businessSettings.telegramChatId,
         process.env.ADMIN_DASHBOARD_URL,
       ),
     ]).catch((err) => req.log.error({ err }, "Notification error"));
