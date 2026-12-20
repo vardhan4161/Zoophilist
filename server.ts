@@ -6,7 +6,10 @@ import { initDbSchema } from "./lib/db/src";
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT || 3000);
+  if (process.env.NODE_ENV === "production" && !process.env.DATABASE_URL) {
+    throw new Error("Production requires DATABASE_URL for booking storage");
+  }
 
   // Initialize DB schema if PostgreSQL is connected
   try {

@@ -118,7 +118,7 @@ export const DEFAULT_GALLERY = [
 export const DEFAULT_SETTINGS = [
   { key: "phone", value: "+91 9515247704", updatedAt: new Date() },
   { key: "email", value: "zoophilistpetservice@gmail.com", updatedAt: new Date() },
-  { key: "address", value: "Doorstep service across major cities in India", updatedAt: new Date() },
+  { key: "address", value: "Doorstep grooming in Hyderabad only", updatedAt: new Date() },
   { key: "workingHoursStart", value: "08:00", updatedAt: new Date() },
   { key: "workingHoursEnd", value: "20:00", updatedAt: new Date() },
   { key: "workingDays", value: "Monday–Sunday", updatedAt: new Date() },

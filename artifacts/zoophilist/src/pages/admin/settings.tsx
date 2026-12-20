@@ -50,7 +50,7 @@ const SECTIONS: Section[] = [
     fields: [
       { key: "phone", label: "Phone Number", placeholder: "+91 9515247704" },
       { key: "email", label: "Email Address", placeholder: "zoophilistpetservice@gmail.com" },
-      { key: "address", label: "Service Area / Address", placeholder: "Doorstep service across major cities in India", multiline: true },
+      { key: "address", label: "Service Area / Address", placeholder: "Doorstep grooming in Hyderabad only", multiline: true },
     ],
   },
   {
@@ -79,8 +79,8 @@ const SECTIONS: Section[] = [
     description: "Search engine and social media metadata for your website.",
     icon: Search,
     fields: [
-      { key: "seoTitle", label: "Page Title", placeholder: "Zoophilist — Premium Doorstep Pet Grooming" },
-      { key: "seoDescription", label: "Meta Description", placeholder: "India's #1 premium doorstep pet grooming platform.", multiline: true },
+      { key: "seoTitle", label: "Page Title", placeholder: "Zoophilist — Doorstep Pet Grooming in Hyderabad" },
+      { key: "seoDescription", label: "Meta Description", placeholder: "Hyderabad’s premium doorstep pet grooming platform.", multiline: true },
     ],
   },
   {

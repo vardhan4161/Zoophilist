@@ -1,6 +1,8 @@
+import { requireAdmin } from "./admin";
+import { city, isLocal } from "../../../../service-area";
 import { Router, type IRouter } from "express";
 import { eq, sql } from "drizzle-orm";
-import { db, bookingsTable, initDbSchema, mockDbInstance } from "@workspace/db";
+import { db, bookingsTable, initDbSchema } from "@workspace/db";
 import {
   CreateBookingBody,
   GetBookingsQueryParams,
@@ -53,7 +55,7 @@ function serializeBooking(b: any) {
 
 // ─── Stats ────────────────────────────────────────────────────────────────────
 
-router.get("/bookings/stats", async (req, res): Promise<void> => {
+router.get("/bookings/stats", requireAdmin, async (req, res): Promise<void> => {
   try {
     const allBookings = await db.select().from(bookingsTable);
     const total = allBookings.length;
@@ -119,7 +121,7 @@ router.get("/bookings/stats", async (req, res): Promise<void> => {
 
 // ─── List ─────────────────────────────────────────────────────────────────────
 
-router.get("/bookings", async (req, res): Promise<void> => {
+router.get("/bookings", requireAdmin, async (req, res): Promise<void> => {
   const parsed = GetBookingsQueryParams.safeParse(req.query);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -171,13 +173,19 @@ router.post("/bookings", async (req, res): Promise<void> => {
       res.status(400).json({ error: "Select a valid map pin or leave both coordinates blank." });
       return;
     }
+    if (parsed.data.city?.trim().toLowerCase() !== city.toLowerCase() ||
+        !parsed.data.area?.trim() || !parsed.data.address?.trim() ||
+        (latitude && !isLocal(Number(latitude), Number(longitude)))) {
+      res.status(400).json({ error: "Enter a Hyderabad address and locality. Any map pin must be in Hyderabad." });
+      return;
+    }
     const mapUrl = latitude
       ? `https://www.google.com/maps/search/?api=1&query=${Number(latitude).toFixed(6)}%2C${Number(longitude).toFixed(6)}`
       : "";
     const bookingId = await generateBookingId();
     const insertPayload = {
       ...parsed.data,
-      latitude, longitude, mapUrl,
+      city, latitude, longitude, mapUrl,
       bookingId,
       status: "pending" as const,
       photoUrls: parsed.data.photoUrls ?? [],
@@ -202,29 +210,14 @@ router.post("/bookings", async (req, res): Promise<void> => {
           .returning();
         booking = retryResult?.[0];
       } catch (retryErr: any) {
-        req.log.error({ err: retryErr?.message }, "DB insert retry failed, persisting to resilient in-memory store");
-        try {
-          const fallback = mockDbInstance || db;
-          const resList = await fallback.insert(bookingsTable).values(insertPayload).returning();
-          booking = resList?.[0];
-        } catch {
-          booking = {
-            id: crypto.randomUUID(),
-            ...insertPayload,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-          };
-        }
+        req.log.error({ err: retryErr }, "Booking insert failed");
+        res.status(503).json({ error: "Could not save your request. Please call Zoophilist." });
+        return;
       }
     }
-
     if (!booking) {
-      booking = {
-        id: crypto.randomUUID(),
-        ...insertPayload,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
+      res.status(503).json({ error: "Booking was not saved." });
+      return;
     }
 
     const serialized = serializeBooking(booking);
@@ -276,7 +269,7 @@ router.post("/bookings", async (req, res): Promise<void> => {
 
 // ─── Get by ID ────────────────────────────────────────────────────────────────
 
-router.get("/bookings/:id", async (req, res): Promise<void> => {
+router.get("/bookings/:id", requireAdmin, async (req, res): Promise<void> => {
   const params = GetBookingByIdParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -303,7 +296,7 @@ router.get("/bookings/:id", async (req, res): Promise<void> => {
 
 // ─── Update (status + internalNotes) ─────────────────────────────────────────
 
-router.patch("/bookings/:id", async (req, res): Promise<void> => {
+router.patch("/bookings/:id", requireAdmin, async (req, res): Promise<void> => {
   const params = UpdateBookingStatusParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -348,7 +341,7 @@ router.patch("/bookings/:id", async (req, res): Promise<void> => {
 
 // ─── Delete ───────────────────────────────────────────────────────────────────
 
-router.delete("/bookings/:id", async (req, res): Promise<void> => {
+router.delete("/bookings/:id", requireAdmin, async (req, res): Promise<void> => {
   const params = DeleteBookingParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });

@@ -8,7 +8,6 @@ const STORIES = [
     name: "Priya Sharma",
     pet: "Max",
     petType: "Golden Retriever",
-    location: "Mumbai",
     service: "Monthly Subscription",
     rating: 5,
     story: "Max used to absolutely dread grooming trips. He'd hide under the bed the moment we'd take out the carrier. Ever since we switched to Zoophilist, he waits at the door every session day! The groomer is so gentle and patient with him. Max has never looked better.",
@@ -22,7 +21,6 @@ const STORIES = [
     name: "Rohan Mehra",
     pet: "Whiskers",
     petType: "Persian Cat",
-    location: "Bangalore",
     service: "Full Grooming",
     rating: 5,
     story: "Whiskers is notoriously difficult to groom — most salons refused to take her. Zoophilist's groomer spent extra time building trust with her before even starting. The results were incredible. I've never seen Whiskers so calm and comfortable.",
@@ -36,7 +34,6 @@ const STORIES = [
     name: "Ananya Patel",
     pet: "Coco",
     petType: "Pomeranian",
-    location: "Hyderabad",
     service: "Spa Bath",
     rating: 5,
     story: "The subscription plan is the best investment I've made for Coco. Two months of premium service at a discounted price. Coco smells amazing, her fur is so soft, and she's always in a great mood after her sessions. Worth every rupee!",
@@ -50,7 +47,6 @@ const STORIES = [
     name: "Vikram Singh",
     pet: "Bruno",
     petType: "German Shepherd",
-    location: "Mumbai",
     service: "Medical Bath",
     rating: 5,
     story: "Bruno had a severe tick infestation and I was desperate. Other groomers didn't have the expertise for medical baths. Zoophilist's groomer was incredibly knowledgeable and thorough. Within 2 sessions, Bruno was completely tick-free and his coat was healthier than ever.",
@@ -64,7 +60,6 @@ const STORIES = [
     name: "Deepika Nair",
     pet: "Luna",
     petType: "Shih Tzu",
-    location: "Bangalore",
     service: "Hair Cut",
     rating: 5,
     story: "Luna's hair grows so fast and she'd always come back from salon trips looking stressed and matted. With Zoophilist's doorstep service, she gets her haircut in the living room where she's most comfortable. The stylist is brilliant — Luna looks like a show dog!",
@@ -78,7 +73,6 @@ const STORIES = [
     name: "Arjun Kumar",
     pet: "Milo",
     petType: "Beagle",
-    location: "Hyderabad",
     service: "Spa Bath",
     rating: 5,
     story: "Milo is a curious, energetic dog who makes grooming challenging. The Zoophilist groomer came prepared with everything and handled Milo's energy with so much patience. The bath, blow dry, and nail clipping were done in record time. Amazing service!",
@@ -177,7 +171,7 @@ export default function SuccessStories() {
                   </div>
                   <div>
                     <div className="font-bold text-white">{featured.name}</div>
-                    <div className="text-sm text-muted-foreground">{featured.location} · {featured.petType} owner</div>
+                    <div className="text-sm text-muted-foreground">{featured.petType} owner</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary/10 border border-primary/20 w-fit">
@@ -220,7 +214,7 @@ export default function SuccessStories() {
                   </div>
                   <div>
                     <div className="font-bold text-white text-sm">{story.name}</div>
-                    <div className="text-xs text-muted-foreground">{story.location} · {story.pet} ({story.petType})</div>
+                    <div className="text-xs text-muted-foreground">{story.pet} ({story.petType})</div>
                   </div>
                 </div>
               </div>

@@ -44,7 +44,7 @@ function customerEmailHtml(b: BookingNotificationData): string {
           <tr>
             <td style="background:linear-gradient(135deg,#14532d,#16a34a);padding:32px 40px;text-align:center;">
               <div style="font-size:28px;font-weight:900;color:#fff;letter-spacing:-0.5px;">🐾 Zoophilist</div>
-              <div style="color:#bbf7d0;font-size:14px;margin-top:4px;">Premium Doorstep Pet Grooming</div>
+              <div style="color:#bbf7d0;font-size:14px;margin-top:4px;">Doorstep Pet Grooming in Hyderabad</div>
             </td>
           </tr>
           <!-- Body -->
@@ -94,7 +94,7 @@ function customerEmailHtml(b: BookingNotificationData): string {
               </div>
 
               <p style="color:#6b7280;font-size:12px;margin:0;text-align:center;">
-                Zoophilist — India's #1 Premium Doorstep Pet Grooming<br />
+                Zoophilist — Doorstep Pet Grooming in Hyderabad<br />
                 <a href="mailto:zoophilistpetservice@gmail.com" style="color:#22c55e;">zoophilistpetservice@gmail.com</a>
               </p>
             </td>

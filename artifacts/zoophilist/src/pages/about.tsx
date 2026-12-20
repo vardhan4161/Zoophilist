@@ -124,10 +124,10 @@ export default function About() {
           <SlideInLeft>
             <SectionLabel>Our Mission</SectionLabel>
             <h2 className="text-4xl md:text-5xl font-black text-white mb-6">
-              Redefining Pet<br />Care in India
+              Redefining Pet<br />Care in Hyderabad
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-6">
-              We're building India's most trusted doorstep pet grooming brand — one wagging tail at a time. Our mission is to make premium pet care accessible, stress-free, and a genuinely joyful experience.
+              We're building Hyderabad’s most trusted doorstep pet grooming brand — one wagging tail at a time. Our mission is to make premium pet care accessible, stress-free, and a genuinely joyful experience.
             </p>
             <p className="text-muted-foreground leading-relaxed mb-8">
               We believe your pet's wellbeing matters. That's why we only hire certified groomers, use the finest products, and maintain the highest standards of hygiene and care.
@@ -150,7 +150,7 @@ export default function About() {
             <div className="grid grid-cols-2 gap-4">
               {[
                 { value: 500, suffix: "+", label: "Happy Pets", color: "from-primary/20 to-accent/10" },
-                { value: 3, suffix: "+", label: "Cities Served", color: "from-blue-500/20 to-cyan-500/10" },
+                { value: 7, suffix: "", label: "Days a week", color: "from-blue-500/20 to-cyan-500/10" },
                 { value: 10, suffix: "+", label: "Expert Groomers", color: "from-violet-500/20 to-purple-500/10" },
                 { value: 98, suffix: "%", label: "Satisfaction Rate", color: "from-amber-500/20 to-orange-500/10" },
               ].map((stat, i) => (

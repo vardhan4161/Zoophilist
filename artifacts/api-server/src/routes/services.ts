@@ -1,3 +1,4 @@
+import { requireAdmin } from "./admin";
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import { db, servicesTable } from "@workspace/db";
@@ -28,7 +29,7 @@ router.get("/services", async (req, res): Promise<void> => {
   }
 });
 
-router.post("/services", async (req, res): Promise<void> => {
+router.post("/services", requireAdmin, async (req, res): Promise<void> => {
   const parsed = CreateServiceBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -76,7 +77,7 @@ router.get("/services/:id", async (req, res): Promise<void> => {
   }
 });
 
-router.patch("/services/:id", async (req, res): Promise<void> => {
+router.patch("/services/:id", requireAdmin, async (req, res): Promise<void> => {
   const params = UpdateServiceParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -112,7 +113,7 @@ router.patch("/services/:id", async (req, res): Promise<void> => {
   }
 });
 
-router.delete("/services/:id", async (req, res): Promise<void> => {
+router.delete("/services/:id", requireAdmin, async (req, res): Promise<void> => {
   const params = DeleteServiceParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });

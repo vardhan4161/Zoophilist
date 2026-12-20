@@ -26,9 +26,9 @@ const CONTACT_INFO = [
   {
     icon: MapPin,
     label: "Service Area",
-    value: "Doorstep across India",
+    value: "Hyderabad only",
     href: undefined,
-    desc: "Hyderabad, Bangalore, Mumbai & more",
+    desc: "At your home, seven days a week",
     color: "bg-violet-500/15 border-violet-500/20 text-violet-400",
   },
   {
@@ -48,7 +48,7 @@ const FAQS = [
   },
   {
     q: "What areas do you currently serve?",
-    a: "We currently serve Hyderabad, Bangalore, Mumbai, and select suburbs. We're expanding rapidly — contact us to check availability in your area.",
+    a: "We serve Hyderabad only. Enter your locality and pin your doorstep when booking. Our team will confirm the visit by phone.",
   },
   {
     q: "What if my pet is aggressive or anxious?",
@@ -66,6 +66,8 @@ export default function Contact() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const message = [form.name, form.phone, form.email, form.message].filter(Boolean).join("\n");
+    window.open("https://wa.me/919515247704?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer");
     setSubmitted(true);
   };
 
@@ -143,9 +145,9 @@ export default function Contact() {
                   <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mb-4">
                     <CheckCircle2 className="w-8 h-8 text-primary" />
                   </div>
-                  <h3 className="text-xl font-bold text-white mb-2">Message Sent!</h3>
+                  <h3 className="text-xl font-bold text-white mb-2">Finish in WhatsApp</h3>
                   <p className="text-muted-foreground text-sm">
-                    Thank you for reaching out. We'll reply within a few hours.
+                    Tap Send in WhatsApp to deliver your message. If the window didn’t open, call +91 9515247704.
                   </p>
                   <button
                     onClick={() => { setSubmitted(false); setForm({ name: "", phone: "", email: "", message: "" }); }}
@@ -204,7 +206,7 @@ export default function Contact() {
                     className="w-full flex items-center justify-center gap-2 h-12 rounded-xl bg-primary text-primary-foreground font-bold hover:bg-primary/90 transition-all duration-200 hover:shadow-lg hover:shadow-primary/20"
                   >
                     <Send className="w-4 h-4" />
-                    Send Message
+                    Continue to WhatsApp
                   </button>
                 </form>
               )}

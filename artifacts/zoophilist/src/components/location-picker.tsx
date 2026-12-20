@@ -1,3 +1,4 @@
+import { bounds, isLocal } from "../../../../service-area";
 import { useState, useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -253,8 +254,8 @@ export function LocationPicker({
     try {
       const res = await fetch(
         `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
-          searchQuery
-        )}&limit=5&countrycodes=in`,
+          searchQuery + ", Hyderabad"
+        )}&limit=5&countrycodes=in&bounded=1&viewbox=${bounds.west},${bounds.north},${bounds.east},${bounds.south}`,
         { headers: { "Accept-Language": "en" } }
       );
       if (res.ok) {
@@ -286,10 +287,11 @@ export function LocationPicker({
     fetchReverseGeocode(lat, lng);
   };
 
+  const outside = hasPin && !isLocal(selectedCoords.lat, selectedCoords.lng);
   const googleMapsUrl = `https://www.google.com/maps?q=${selectedCoords.lat.toFixed(6)},${selectedCoords.lng.toFixed(6)}`;
 
   const handleConfirm = () => {
-    if (!hasPin || isGeolocating) return;
+    if (outside || !hasPin || isGeolocating) return;
     const formattedLat = selectedCoords.lat.toFixed(6);
     const formattedLng = selectedCoords.lng.toFixed(6);
     const mapUrl = `https://www.google.com/maps?q=${formattedLat},${formattedLng}`;
@@ -490,11 +492,11 @@ export function LocationPicker({
                   type="button"
                   size="sm"
                   onClick={handleConfirm}
-                  disabled={!hasPin || isGeolocating}
+                  disabled={outside || !hasPin || isGeolocating}
                   className="h-10 px-5 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground flex items-center gap-1.5 shadow-md shadow-primary/20"
                 >
                   <Check className="w-4 h-4" />
-                  <span>{hasPin ? "Use This Pinned Location" : "Tap map to select a pin"}</span>
+                  <span>{outside ? "Select a Hyderabad location" : hasPin ? "Use This Pinned Location" : "Tap map to select a pin"}</span>
                 </Button>
               </div>
             </div>

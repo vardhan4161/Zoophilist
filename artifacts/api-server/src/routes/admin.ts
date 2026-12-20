@@ -5,7 +5,7 @@ const router: IRouter = Router();
 
 // Simple admin auth — credentials from env or defaults
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME ?? "admin";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "zoophilist2024";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const ADMIN_ID = "admin-001";
 
 // In-memory session store (tokens)
@@ -38,7 +38,7 @@ router.post("/admin/login", async (req, res): Promise<void> => {
   }
 
   const { username, password } = parsed.data;
-  if (username !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
+  if (!ADMIN_PASSWORD || username !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
     res.status(401).json({ error: "Invalid credentials" });
     return;
   }

@@ -1,3 +1,4 @@
+import { requireAdmin } from "./admin";
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import { db, galleryTable } from "@workspace/db";
@@ -34,7 +35,7 @@ router.get("/gallery", async (req, res): Promise<void> => {
   }
 });
 
-router.post("/gallery", async (req, res): Promise<void> => {
+router.post("/gallery", requireAdmin, async (req, res): Promise<void> => {
   const parsed = CreateGalleryItemBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -50,7 +51,7 @@ router.post("/gallery", async (req, res): Promise<void> => {
   }
 });
 
-router.delete("/gallery/:id", async (req, res): Promise<void> => {
+router.delete("/gallery/:id", requireAdmin, async (req, res): Promise<void> => {
   const params = DeleteGalleryItemParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });

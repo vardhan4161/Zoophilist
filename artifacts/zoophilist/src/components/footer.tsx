@@ -69,7 +69,7 @@ export function Footer() {
               <span className="text-xl font-bold tracking-tight text-white">Zoophilist</span>
             </Link>
             <p className="text-muted-foreground text-sm leading-relaxed max-w-xs">
-              India's premium doorstep pet grooming platform. Because your pets deserve the very best — in the comfort of their own home.
+              Hyderabad’s premium doorstep pet grooming platform. Because your pets deserve the very best — in the comfort of their own home.
             </p>
             <div className="flex items-center gap-3">
               <a
@@ -161,7 +161,7 @@ export function Footer() {
               </li>
               <li className="flex items-start gap-3 text-sm text-muted-foreground">
                 <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                <span>Doorstep service across major cities in India</span>
+                <span>Doorstep grooming in Hyderabad only</span>
               </li>
             </ul>
           </div>

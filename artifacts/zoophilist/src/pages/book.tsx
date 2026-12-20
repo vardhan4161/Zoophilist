@@ -80,7 +80,7 @@ export default function Book() {
     resolver: zodResolver(bookingSchema),
     defaultValues: {
       customerName: "", customerPhone: "", customerEmail: "",
-      city: "", area: "", address: "",
+      city: "Hyderabad", area: "", address: "",
       latitude: "", longitude: "", mapUrl: "",
       petName: "", petType: "", breed: "", age: "", aggressive: "no",
       serviceId: preselectedService, preferredDate: "", preferredTime: "", notes: "",
@@ -310,18 +310,19 @@ export default function Book() {
                     )} />
                     <FormField control={form.control} name="city" render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-gray-300">City *</FormLabel>
+                        <FormLabel className="text-gray-300">City · Hyderabad only</FormLabel>
                         <FormControl>
-                          <Input placeholder="Hyderabad" className="bg-black/20 border-white/10 focus:border-primary/50" {...field} />
+                          <Input readOnly aria-readonly="true" className="bg-black/20 border-white/10 focus:border-primary/50" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )} />
                     <FormField control={form.control} name="area" render={({ field }) => (
                       <FormItem>
+                        <datalist id="localities">{["Banjara Hills","Jubilee Hills","Kondapur","Gachibowli","Madhapur","Kukatpally","Manikonda","Begumpet","Secunderabad","Hitech City","Miyapur","Ameerpet"].map(area => <option key={area}>{area}</option>)}</datalist>
                         <FormLabel className="text-gray-300">Area / Locality *</FormLabel>
                         <FormControl>
-                          <Input placeholder="Banjara Hills" className="bg-black/20 border-white/10 focus:border-primary/50" {...field} />
+                          <Input list="localities" placeholder="Type your locality" className="bg-black/20 border-white/10 focus:border-primary/50" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -385,9 +386,6 @@ export default function Book() {
                           form.setValue("longitude", loc.longitude);
                           form.setValue("mapUrl", loc.mapUrl);
 
-                          if (loc.city && !form.getValues("city")) {
-                            form.setValue("city", loc.city);
-                          }
                           if (loc.area && !form.getValues("area")) {
                             form.setValue("area", loc.area);
                           }

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import {
@@ -35,7 +36,6 @@ const HOW_IT_WORKS = [
 const TESTIMONIALS = [
   {
     name: "Priya Sharma",
-    location: "Mumbai",
     rating: 5,
     text: "Absolutely incredible service! My Golden Retriever Max used to dread grooming trips. Now he actually waits at the door for them!",
     pet: "Golden Retriever",
@@ -44,7 +44,6 @@ const TESTIMONIALS = [
   },
   {
     name: "Rohan Mehra",
-    location: "Bangalore",
     rating: 5,
     text: "The groomer was so professional and gentle. My cat Whiskers is usually very anxious but was completely calm throughout.",
     pet: "Persian Cat",
@@ -53,7 +52,6 @@ const TESTIMONIALS = [
   },
   {
     name: "Ananya Patel",
-    location: "Hyderabad",
     rating: 5,
     text: "Best decision ever! The monthly subscription is a steal. My Pomeranian looks like she just walked out of a luxury salon every time.",
     pet: "Pomeranian",
@@ -72,12 +70,14 @@ const WHY_US = [
 export default function Home() {
   const { data: apiServices } = useGetServices();
   const services = apiServices?.length ? apiServices : STATIC_SERVICES;
+  const [choice, setChoice] = useState("");
+  const selected = services.find(s => s.id === choice) ?? services[0];
   const popularServices = services.slice(0, 3);
 
   return (
     <PageTransition>
       {/* ─── HERO ──────────────────────────────────────────────────────── */}
-      <section className="relative min-h-screen flex items-center overflow-hidden pt-20">
+      <section className="relative min-h-screen flex items-center overflow-hidden pt-32 pb-16">
         <AuroraBackground />
 
         {/* Grid pattern overlay */}
@@ -107,7 +107,7 @@ export default function Home() {
                   className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary font-medium text-sm mb-8"
                 >
                   <Star className="w-3.5 h-3.5 fill-primary" />
-                  <span>India's #1 Premium Doorstep Grooming</span>
+                  <span>Hyderabad only · Open daily</span>
                 </motion.div>
 
                 <motion.h1
@@ -116,9 +116,8 @@ export default function Home() {
                   transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
                   className="text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-black tracking-tight leading-[0.95] text-white mb-6"
                 >
-                  Because<br />
-                  Your Pets<br />
-                  <span className="text-gradient">Deserve<br />the Best.</span>
+                  Pet grooming<br />
+                  <span className="text-gradient">at your door.</span>
                 </motion.h1>
 
                 <motion.p
@@ -127,8 +126,7 @@ export default function Home() {
                   transition={{ duration: 0.6, delay: 0.25 }}
                   className="text-lg text-gray-400 mb-10 max-w-xl leading-relaxed"
                 >
-                  Professional grooming delivered to your doorstep by certified experts.
-                  Stress-free, premium, and completely tailored to your pet.
+                  Choose a treatment, pin your Hyderabad address and request a time. We’ll call to confirm your visit.
                 </motion.p>
 
                 <motion.div
@@ -138,7 +136,7 @@ export default function Home() {
                   className="flex flex-wrap gap-4"
                 >
                   <Link
-                    href="/book"
+                    href={`/book?service=${encodeURIComponent(selected.id)}`}
                     className="inline-flex items-center gap-2 h-14 px-8 rounded-full bg-primary text-primary-foreground font-bold text-base hover:bg-primary/90 transition-all duration-200 hover:shadow-xl hover:shadow-primary/25 hover:-translate-y-0.5"
                   >
                     Book an Appointment
@@ -152,96 +150,27 @@ export default function Home() {
                   </Link>
                 </motion.div>
 
-                {/* Social proof */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.6, delay: 0.5 }}
-                  className="mt-10 flex items-center gap-6"
-                >
-                  <div className="flex -space-x-3">
-                    {["P", "R", "A", "M"].map((letter, i) => (
-                      <div
-                        key={i}
-                        className="w-10 h-10 rounded-full border-2 border-background bg-gradient-to-br from-primary/60 to-accent/60 flex items-center justify-center text-white text-xs font-bold"
-                      >
-                        {letter}
-                      </div>
-                    ))}
-                    <div className="w-10 h-10 rounded-full border-2 border-background bg-primary flex items-center justify-center text-primary-foreground text-xs font-bold">
-                      +
-                    </div>
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1">
-                      {[1, 2, 3, 4, 5].map((s) => (
-                        <Star key={s} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                      ))}
-                      <span className="text-white font-bold text-sm ml-1">4.9</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground">Trusted by 500+ pet parents</p>
-                  </div>
-                </motion.div>
               </div>
             </SlideInLeft>
-
-            {/* Right: Floating booking confirmation card (Direction B) */}
-            <SlideInRight className="hidden lg:flex flex-col items-center justify-center gap-5">
-              <FloatingCard delay={0}>
-                <div className="glass-dark rounded-2xl p-5 border border-white/10 shadow-2xl w-80">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-                      BOOKING CONFIRMED
-                    </div>
-                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/15 border border-primary/25">
-                      <BadgeCheck className="w-3.5 h-3.5 text-primary" />
-                      <span className="text-xs font-semibold text-primary">Confirmed</span>
-                    </div>
-                  </div>
-                  <h3 className="text-xl font-bold text-white mb-4">Premium Spa Bath</h3>
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/40 to-accent/40 flex items-center justify-center text-white font-bold text-sm">
-                      R
-                    </div>
-                    <div>
-                      <div className="text-sm font-semibold text-white">Rahul Sharma</div>
-                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                        Senior Stylist
-                        <Star className="w-3 h-3 fill-amber-400 text-amber-400 ml-1" />
-                        <span className="text-amber-400">4.9</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 mb-4">
-                    <div className="bg-white/5 rounded-xl p-3">
-                      <div className="text-xs text-muted-foreground mb-1">Date</div>
-                      <div className="text-sm font-semibold text-white">Tomorrow, 10 AM</div>
-                    </div>
-                    <div className="bg-white/5 rounded-xl p-3">
-                      <div className="text-xs text-muted-foreground mb-1">Location</div>
-                      <div className="text-sm font-semibold text-white">Your Home</div>
-                    </div>
-                  </div>
-                  <div className="border-t border-white/8 pt-3 flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Total Amount</span>
-                    <span className="text-lg font-bold text-primary">₹899</span>
-                  </div>
-                </div>
-              </FloatingCard>
-
-              <FloatingCard delay={1.5}>
-                <div className="glass-dark rounded-2xl p-4 border border-white/10 shadow-xl w-72 -mt-3 ml-8">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                      <Sparkles className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-bold text-white">Max looks amazing! ✨</div>
-                      <div className="text-xs text-muted-foreground">Just groomed • 5 min ago</div>
+            <SlideInRight>
+              <div className="mx-auto max-w-lg overflow-hidden rounded-[2rem] border border-white/15 bg-[#10251e] shadow-2xl">
+                <img key={selected.id} src={('imageUrl' in selected && selected.imageUrl) || '/images/hero.jpg'}
+                  alt={selected.name} className="h-52 sm:h-64 w-full object-cover" />
+                <div className="p-6">
+                  <label htmlFor="treatment" className="text-sm text-emerald-200">Choose your pet’s treatment</label>
+                  <select id="treatment" className="my-3 w-full rounded-xl bg-black/40 text-white p-3 text-lg font-bold focus:ring-2 focus:ring-primary"
+                    value={selected.id} onChange={e => setChoice(e.target.value)}>
+                    {services.map(s => <option className="bg-zinc-900" key={s.id} value={s.id}>{s.name}</option>)}
+                  </select>
+                  <div aria-live="polite">
+                    <p className="text-sm leading-6 text-gray-200">{selected.features.join(" · ")}</p>
+                    <div className="flex items-center justify-between gap-3 mt-5">
+                      <strong className="text-3xl text-white">₹{Number(selected.price).toLocaleString("en-IN")}</strong>
+                      <Link className="bg-primary text-primary-foreground rounded-full px-5 py-3 font-bold hover:brightness-110" href={`/book?service=${encodeURIComponent(selected.id)}`}>Choose time →</Link>
                     </div>
                   </div>
                 </div>
-              </FloatingCard>
+              </div>
             </SlideInRight>
           </div>
         </div>
@@ -518,7 +447,7 @@ export default function Home() {
                     </div>
                     <div>
                       <div className="font-bold text-white text-sm">{t.name}</div>
-                      <div className="text-xs text-muted-foreground">{t.location} · {t.pet}</div>
+                      <div className="text-xs text-muted-foreground">{t.pet}</div>
                     </div>
                   </div>
                 </div>
